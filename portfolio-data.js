@@ -6,17 +6,20 @@
 window.PORTFOLIO_DATA = {
   artist: {
     name: "Tehniyath Unnisa Begum",
-    role: "VFX Artist · ComfyUI Pipeline Specialist",
+    role: "VFX Artist - ComfyUI Pipeline Specialist",
     location: "Hyderabad, Telangana, India",
     availability: "Available for Studio Internships & VFX Artist Roles",
     email: "tehniyath.u@gmail.com",
     phone: "+91 94413 61562",
+    cvUrl: "Tehniyath_Unnisa_Begum_CV_VFX.pdf",
+    portraitImage: "",
     education: "B.F.A. in Animation & VFX · Jawaharlal Nehru Architecture and Fine Arts University, Masab Tank, Hyderabad (2023 – 2027) · Top 5% of Class",
     languages: "English (Professional Working) · Hindi (Professional Working)",
     socialLinks: [
       // Add your links when ready, e.g.:
       // { label: "Vimeo", url: "https://vimeo.com/yourname" },
       // { label: "LinkedIn", url: "https://linkedin.com/in/yourname" },
+      // { label: "ArtStation", url: "https://artstation.com/yourname" },
       // { label: "IMDb", url: "https://imdb.com/name/yourid" },
     ]
   },
