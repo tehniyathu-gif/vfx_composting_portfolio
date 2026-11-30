@@ -1,4 +1,4 @@
-// ============================================================================
+﻿// ============================================================================
 // EDIT THIS FILE TO UPDATE YOUR PORTFOLIO CONTENT MANUALLY
 // Save the file and push to GitHub — your live website updates automatically.
 // ============================================================================
@@ -12,7 +12,7 @@ window.PORTFOLIO_DATA = {
     email: "tehniyath.u@gmail.com",
     phone: "+91 94413 61562",
     cvUrl: "Tehniyath_Unnisa_Begum_CV_VFX.pdf",
-    portraitImage: "",
+    portraitImage: "assets/images/portrait.jpg",
     education: "B.F.A. in Animation & VFX · Jawaharlal Nehru Architecture and Fine Arts University, Masab Tank, Hyderabad (2023 – 2027) · Top 5% of Class",
     languages: "English (Professional Working) · Hindi (Professional Working)",
     socialLinks: [
