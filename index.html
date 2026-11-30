@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tehniyath Unnisa Begum &middot; VFX Artist &amp; ComfyUI Pipeline Specialist</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    .f-cormorant { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .f-dm { font-family: 'DM Sans', sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    .placeholder-dark {
+      background: radial-gradient(circle at 60% 35%, #3b1812 0%, #221411 65%, #160d0b 100%);
+    }
+    .placeholder-dark-2 {
+      background: radial-gradient(circle at 30% 70%, #2c1410 0%, #221411 50%, #160d0b 100%);
+    }
+
+    .stage-pill { cursor: pointer; transition: all 0.2s; }
+    .stage-pill.active { background: #59231a; color: #f8f4ec; }
+    .stage-pill:not(.active) { background: #e3d3be; color: #221411; }
+  </style>
+</head>
+<body class="bg-[#ede2d2] text-[#221411] antialiased m-0 p-0 f-dm selection:bg-[#59231a] selection:text-[#f8f4ec]">
+
+  <div id="app"></div>
+
+  <!-- Easy-to-edit content file -->
+  <script src="./portfolio-data.js"></script>
+  <script>
+    const D = window.PORTFOLIO_DATA;
+    document.title = `${D.artist.name} · ${D.artist.role}`;
+
+    const showreelHTML = D.showreel.embedUrl
+      ? `<div class="lg:col-span-8 relative aspect-video rounded-2xl overflow-hidden bg-[#221411] border border-[#221411]/20 shadow-2xl">
+           <iframe src="${D.showreel.embedUrl}" class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+         </div>`
+      : `<div class="lg:col-span-8 relative aspect-video rounded-2xl overflow-hidden placeholder-dark text-[#f8f4ec] border border-[#221411]/20 shadow-2xl flex flex-col items-center justify-center text-center p-8 space-y-4">
+           <div class="w-20 h-20 rounded-full bg-[#59231a] text-[#f8f4ec] flex items-center justify-center shadow-xl hover:scale-110 transition cursor-pointer">
+             <svg class="w-8 h-8 fill-current translate-x-0.5" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+           </div>
+           <span class="text-[10px] uppercase tracking-[0.45em] text-[#e3d3be]/80">${D.showreel.eyebrow}</span>
+           <h2 class="text-3xl md:text-5xl f-cormorant italic">${D.showreel.title}</h2>
+           <p class="text-xs text-[#d6c7b4] max-w-md">${D.showreel.subtitle}</p>
+         </div>`;
+
+    const toolkitRowsHTML = D.toolkit.stack.map((item, idx) => {
+      const borderClass = idx < D.toolkit.stack.length - 1 ? "border-b border-[#221411]/10" : "";
+      return `<div class="flex justify-between py-1.5 ${borderClass}"><span class="text-[#78685c]">${item.label}</span><span class="font-semibold">${item.tools}</span></div>`;
+    }).join("");
+
+    const stageButtonsHTML = D.pipelineStages.map((s, idx) =>
+      `<button type="button" class="stage-pill ${idx === 0 ? 'active' : ''} px-3.5 py-1.5 rounded-lg text-[10px] uppercase tracking-widest font-semibold" onclick="setStage(${idx}, this)">${s.buttonLabel}</button>`
+    ).join("");
+
+    const renderProjectCard = (p, i) => {
+      const num = String(i + 1).padStart(2, "0");
+      const bgClass = i % 2 === 0 ? "placeholder-dark" : "placeholder-dark-2";
+      const thumb = p.thumbnail
+        ? `<img src="${p.thumbnail}" alt="${p.title}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />`
+        : `<span class="text-[10px] uppercase tracking-widest text-[#d6c7b4]/60">${num} &middot; Thumbnail Soon</span>`;
+      const tagOpen = p.videoUrl ? `a href="${p.videoUrl}" target="_blank" rel="noopener"` : `article`;
+      const tagClose = p.videoUrl ? `a` : `article`;
+
+      return `
+        <${tagOpen} class="block p-6 rounded-2xl bg-[#e3d3be] border border-[#221411]/15 hover:border-[#59231a]/60 transition space-y-3 cursor-pointer group">
+          <div class="aspect-video rounded-xl ${bgClass} flex items-center justify-center overflow-hidden">
+            ${thumb}
+          </div>
+          <span class="text-[10px] uppercase tracking-widest text-[#a84a28] font-semibold block">${p.tools}</span>
+          <h4 class="text-2xl f-cormorant italic font-semibold group-hover:text-[#59231a] transition">${p.title}</h4>
+          <p class="text-xs text-[#5e5045] leading-relaxed">${p.description}</p>
+        </${tagOpen ? tagClose : 'article'}>
+      `;
+    };
+
+    const leftCardsHTML = D.projects.filter((_, i) => i % 2 === 0).map((p, idx) => renderProjectCard(p, idx * 2)).join("");
+    const rightCardsHTML = D.projects.filter((_, i) => i % 2 === 1).map((p, idx) => renderProjectCard(p, idx * 2 + 1)).join("");
+
+    const socialsHTML = D.artist.socialLinks.map(s =>
+      `<a href="${s.url}" target="_blank" rel="noopener" class="hover:text-[#59231a] transition">${s.label}</a>`
+    ).join("");
+
+    document.getElementById("app").innerHTML = `
+      <!-- Header -->
+      <header class="max-w-7xl mx-auto px-6 md:px-10 pt-10 pb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#221411]/15">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-semibold f-cormorant italic">${D.artist.name}</h1>
+          <span class="text-[10px] uppercase tracking-[0.35em] text-[#59231a] font-semibold block mt-1">${D.artist.role}</span>
+        </div>
+        <nav class="flex items-center gap-6 text-xs uppercase tracking-[0.2em] text-[#78685c]">
+          <a href="#showreel" class="hover:text-[#221411] transition">Showreel</a>
+          <a href="#breakdown" class="hover:text-[#221411] transition">Breakdown</a>
+          <a href="#works" class="hover:text-[#221411] transition">Selected Works</a>
+          <button type="button" onclick="openInquireModal()" class="px-5 py-2.5 rounded-xl bg-[#59231a] text-[#f8f4ec] font-semibold text-[11px] hover:bg-[#a84a28] transition cursor-pointer">
+            Inquire
+          </button>
+        </nav>
+      </header>
+
+      <main class="max-w-7xl mx-auto px-6 md:px-10 py-14 space-y-20">
+
+        <!-- Asymmetric Hero: Reel left, Core Toolkit right -->
+        <section id="showreel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          ${showreelHTML}
+
+          <div class="lg:col-span-4 rounded-2xl bg-[#e3d3be] border border-[#221411]/15 p-7 flex flex-col justify-between space-y-6">
+            <div class="space-y-2">
+              <span class="text-[10px] uppercase tracking-[0.35em] text-[#a84a28] font-semibold">${D.toolkit.eyebrow}</span>
+              <h3 class="text-2xl font-semibold f-cormorant italic">${D.toolkit.heading}</h3>
+              <p class="text-xs text-[#5e5045] leading-relaxed">${D.toolkit.summary}</p>
+            </div>
+            <div class="space-y-2 text-xs">
+              ${toolkitRowsHTML}
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive 5-Stage Shot Breakdown -->
+        <section id="breakdown" class="space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[#221411]/15">
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.35em] text-[#59231a] font-semibold block mb-1">Interactive Stage Viewer</span>
+              <h3 class="text-3xl md:text-4xl font-semibold f-cormorant italic">Shot Pipeline Breakdown</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${stageButtonsHTML}
+            </div>
+          </div>
+          <div id="stage-box" class="aspect-[2.39/1] rounded-2xl placeholder-dark text-[#f8f4ec] border border-[#221411]/20 overflow-hidden flex flex-col items-center justify-center text-center p-8 space-y-2 relative"></div>
+        </section>
+
+        <!-- Selected Works — Staggered 2-Column Masonry Display -->
+        <section id="works" class="space-y-8">
+          <div class="flex items-baseline justify-between pb-4 border-b border-[#221411]/15">
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.35em] text-[#59231a] font-semibold block mb-1">Selected Works</span>
+              <h3 class="text-3xl md:text-4xl font-semibold f-cormorant italic">VFX &amp; ComfyUI Sequences</h3>
+            </div>
+            <span class="text-xs uppercase tracking-widest text-[#78685c]">${String(D.projects.length).padStart(2, '0')} Sequences</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-8">${leftCardsHTML}</div>
+            <div class="space-y-8 md:mt-14">${rightCardsHTML}</div>
+          </div>
+        </section>
+
+        <!-- Footer / Contact -->
+        <footer id="contact" class="pt-10 pb-4 border-t border-[#221411]/15 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78685c]">
+          <div class="space-y-1">
+            <span class="text-xl font-semibold f-cormorant italic text-[#221411] block">${D.artist.name}</span>
+            <span>${D.artist.location} &middot; ${D.artist.education}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-6 uppercase tracking-widest text-[11px] font-medium text-[#a84a28]">
+            ${socialsHTML}
+            <button type="button" onclick="openInquireModal()" class="hover:text-[#59231a] transition uppercase tracking-widest cursor-pointer">${D.artist.email}</button>
+            <button type="button" onclick="openInquireModal()" class="hover:text-[#59231a] transition uppercase tracking-widest cursor-pointer">${D.artist.phone}</button>
+          </div>
+        </footer>
+
+      </main>
+
+      <!-- Inquiry Modal -->
+      <div id="inquire-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#221411]/70 backdrop-blur-sm p-4" onclick="if(event.target===this) closeInquireModal()">
+        <div class="w-full max-w-md rounded-2xl bg-[#ede2d2] text-[#221411] border border-[#221411]/20 shadow-2xl p-7 space-y-6 relative">
+          <button type="button" onclick="closeInquireModal()" aria-label="Close" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#e3d3be] text-[#221411] hover:bg-[#59231a] hover:text-[#f8f4ec] transition flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
+
+          <div class="space-y-1 pr-8">
+            <span class="text-[10px] uppercase tracking-[0.35em] text-[#59231a] font-semibold block">Direct Inquiry</span>
+            <h3 class="text-3xl font-semibold f-cormorant italic text-[#221411]">${D.artist.name}</h3>
+            <p class="text-xs text-[#5e5045]">${D.artist.location} &middot; ${D.artist.availability}</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-[#e3d3be] border border-[#221411]/10 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-[10px] uppercase tracking-widest text-[#a84a28] font-semibold block">Email</span>
+                <span class="text-sm font-medium text-[#221411] truncate block">${D.artist.email}</span>
+              </div>
+              <button type="button" onclick="copyContact('${D.artist.email}', this)" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-[#59231a] text-[#f8f4ec] text-[11px] uppercase tracking-wider font-semibold hover:bg-[#a84a28] transition cursor-pointer">
+                Copy
+              </button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#e3d3be] border border-[#221411]/10 flex items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] uppercase tracking-widest text-[#a84a28] font-semibold block">Phone / WhatsApp</span>
+                <span class="text-sm font-medium text-[#221411] block">${D.artist.phone}</span>
+              </div>
+              <button type="button" onclick="copyContact('${D.artist.phone}', this)" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-[#59231a] text-[#f8f4ec] text-[11px] uppercase tracking-wider font-semibold hover:bg-[#a84a28] transition cursor-pointer">
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+            <a href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(D.artist.email)}&su=${encodeURIComponent('VFX Portfolio Inquiry')}" target="_blank" rel="noopener"
+               class="flex-1 text-center px-4 py-2.5 rounded-xl bg-[#221411] text-[#f8f4ec] text-xs uppercase tracking-widest font-semibold hover:bg-[#59231a] transition">
+              Compose in Gmail
+            </a>
+            <a href="mailto:${D.artist.email}"
+               class="flex-1 text-center px-4 py-2.5 rounded-xl border border-[#221411]/25 text-[#221411] text-xs uppercase tracking-widest font-semibold hover:border-[#59231a] hover:text-[#59231a] transition">
+              Mail App
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    window.setStage = function(idx, btn) {
+      if (btn) {
+        document.querySelectorAll('.stage-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const s = D.pipelineStages[idx];
+      const box = document.getElementById('stage-box');
+      if (s.image) {
+        box.className = "aspect-[2.39/1] rounded-2xl border border-[#221411]/20 overflow-hidden relative bg-[#221411]";
+        box.innerHTML = `
+          <img src="${s.image}" alt="${s.title}" class="w-full h-full object-cover" />
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#221411]/85 text-[#f8f4ec]">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-[#a84a28] font-semibold">${s.tag}</span>
+            <span class="text-sm f-cormorant italic">${s.title}</span>
+          </div>
+        `;
+      } else {
+        box.className = "aspect-[2.39/1] rounded-2xl placeholder-dark text-[#f8f4ec] border border-[#221411]/20 overflow-hidden flex flex-col items-center justify-center text-center p-8 space-y-2 relative";
+        box.innerHTML = `
+          <span class="text-[10px] uppercase tracking-[0.35em] text-[#a84a28] font-semibold">${s.tag}</span>
+          <h4 class="text-3xl md:text-5xl f-cormorant italic">${s.title}</h4>
+          <p class="text-xs text-[#d6c7b4] max-w-lg">${s.description}</p>
+        `;
+      }
+    };
+
+    window.setStage(0, null);
+
+    window.openInquireModal = function() {
+      const m = document.getElementById('inquire-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeInquireModal = function() {
+      const m = document.getElementById('inquire-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.copyContact = function(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeInquireModal();
+    });
+  </script>
+</body>
+</html>
