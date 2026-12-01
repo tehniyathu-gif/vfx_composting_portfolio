@@ -10,7 +10,6 @@ window.PORTFOLIO_DATA = {
     location: "Hyderabad, Telangana, India",
     availability: "Available for Studio Internships & VFX Artist Roles",
     email: "tehniyath.u@gmail.com",
-    phone: "+91 94413 61562",
     cvUrl: "Tehniyath_Unnisa_Begum_CV_VFX.pdf",
     portraitImage: "assets/images/portrait.jpg",
     education: "B.F.A. in Animation & VFX · Jawaharlal Nehru Architecture and Fine Arts University, Masab Tank, Hyderabad (2023 – 2027) · Top 5% of Class",
